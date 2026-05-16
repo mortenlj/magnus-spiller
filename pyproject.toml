@@ -7,4 +7,27 @@ authors = [
     { name = "Morten Lied Johansen", email = "mortenjo@ifi.uio.no" }
 ]
 requires-python = ">=3.14.0"
-dependencies = []
+dependencies = [
+    "pyglet",
+    "psutil",
+]
+
+[project.scripts]
+magnus-spiller = "ibidem.magnus_spiller.__main__:main"
+
+[tool.setuptools.packages.find]
+namespaces = true
+include = ["ibidem*"]
+
+[tool.setuptools.package-data]
+"ibidem.magnus_spiller" = ["data/*"]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.uv]
+package = true
+
+[dependency-groups]
+dev = ["pytest"]
