@@ -61,7 +61,7 @@ class App:
         self.title_label = pyglet.text.Label(
             "Magnus Spiller",
             font_size=48,
-            bold=True,
+            weight="bold",
             color=_LIGHT,
             anchor_x="center",
             anchor_y="center",
