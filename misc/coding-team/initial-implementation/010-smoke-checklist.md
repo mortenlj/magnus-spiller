@@ -67,6 +67,6 @@ Manual walk-through. Run on an actual X11 + xscreensaver machine.
   found on PATH; aborting".
 
 ### Desktop integration
-
+- [ ] `uv tool install .` succeeds; `which magnus-spiller` returns a path on PATH.
 - [ ] `mise run install-desktop` succeeds.
 - [ ] The launcher entry shows up in your application menu and runs the app.

@@ -51,7 +51,19 @@ cmdline_contains = "teams-for-linux"
 
 ## Desktop integration
 
-Run `mise run install-desktop` after install to add a launcher entry.
+To get a launcher entry in your application menu:
+
+1. Install the binary user-wide so the desktop session can find it:
+
+       uv tool install .
+
+   This places `magnus-spiller` in `~/.local/bin/`, which is on most login PATHs.
+
+2. Install the `.desktop` file and icon:
+
+       mise run install-desktop
+
+If the entry doesn't appear, check that `~/.local/bin/` is on your login PATH and that `which magnus-spiller` returns a path.
 
 ## Logs
 
