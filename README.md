@@ -2,21 +2,79 @@ Magnus Spiller
 ==============
 
 Magnus Spiller is a mini application that helps my son "prepare" my laptop for his gaming sessions.
-It will ensure that some applications are not running, such as:
-- Work VPN
-- Mail clients
-- Chat clients that I use for work
-- Coding tools (IDE, AI agent, etc.)
-- ... others
 
-At the same time, it will inhibit the screensaver until closed or the screensaver is actively started.
-If the screensaver is started, behave as if the application was closed.
+## What it does
 
-## Design
+- Kills banned processes (work VPN, mail, chat, coding tools, etc.) when a gaming session starts.
+- Inhibits xscreensaver while the session is active.
+- Detects xscreensaver lock and shuts down cleanly.
 
-The application has a simple main window that just presents some information and a big "End gaming session" button.
-In the background, it will constantly run a series of checks to detect and close (send SIGTERM) "banned" processes.
-It will also obtain a screensaver inhibition, and attempt to detect if xscreensaver has locked the screen anyway.
+## Requirements
+
+- Linux with X11
+- `xscreensaver` running (provides `xscreensaver-command`)
+- Python >= 3.14
+- `uv` (recommended for install)
+
+## Install
+
+From a checkout:
+
+    uv sync
+    uv run magnus-spiller
+
+Or via `python -m ibidem.magnus_spiller`.
+
+Optional -- install as a user-wide command:
+
+    uv tool install .
+
+After that `magnus-spiller` is on PATH.
+
+## Configure banned processes
+
+On first run the app creates `~/.config/magnus-spiller/config.toml` with `banned = []` and commented examples. Edit it to add entries:
+
+```toml
+[[banned]]
+name = "slack"
+
+[[banned]]
+name = "thunderbird"
+
+[[banned]]
+name = "electron"
+cmdline_contains = "teams-for-linux"
+```
+
+`name` is a case-sensitive exact match on process name. `cmdline_contains` is an optional substring match on the full command line. When both are set, both must match.
+
+## Desktop integration
+
+Run `mise run install-desktop` after install to add a launcher entry.
+
+## Logs
+
+Rotating log file: `~/.cache/magnus-spiller/magnus-spiller.log`. Set `MAGNUS_SPILLER_LOG=debug` for verbose output.
+
+## Quit / End session
+
+- Press the on-screen button
+- Press Esc
+- Close the window (`[x]`)
+- xscreensaver activates (lock or blank) -- app detects LOCK and shuts down
+
+## Limitations
+
+- X11 + xscreensaver only; no Wayland
+- No GNOME/KDE lock-screen integration
+- Sends SIGTERM only (no SIGKILL escalation)
+
+## Development
+
+    mise run ci
+
+Runs tests, format check, and lint.
 
 ## AI tools
 
