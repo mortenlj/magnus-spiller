@@ -1,1 +1,114 @@
 """Configuration loading and management."""
+
+import logging
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+
+logger = logging.getLogger(__name__)
+
+
+class ConfigError(Exception):
+    """Raised when configuration cannot be loaded or parsed."""
+
+
+@dataclass(frozen=True)
+class BannedRule:
+    """A rule that matches a process to be killed during a gaming session."""
+
+    name: str
+    cmdline_contains: str | None = None
+
+
+@dataclass(frozen=True)
+class Config:
+    """In-memory representation of the user's magnus-spiller configuration."""
+
+    banned: tuple[BannedRule, ...]
+
+
+CONFIG_PATH: Path = Path.home() / ".config" / "magnus-spiller" / "config.toml"
+
+_DEFAULT_CONFIG = """\
+# Magnus Spiller configuration
+#
+# Add entries to `banned` to declare processes that should be terminated
+# while the gaming session is active. Each entry needs a `name` (matched
+# against the process name) and may include an optional `cmdline_contains`
+# substring for disambiguating Electron-style apps that share an executable.
+#
+# Examples:
+#
+# [[banned]]
+# name = "slack"
+#
+# [[banned]]
+# name = "electron"
+# cmdline_contains = "teams-for-linux"
+
+banned = []
+"""
+
+
+def _parse_banned_rules(raw: object, path: Path) -> tuple[BannedRule, ...]:
+    """Parse the ``banned`` key (a list of tables) into a tuple of BannedRule.
+
+    Raises *ConfigError* on schema violations.
+    """
+    if not isinstance(raw, list):
+        raise ConfigError(
+            f"{path}: expected 'banned' to be a list, got {type(raw).__name__}"
+        )
+
+    rules: list[BannedRule] = []
+    for i, entry in enumerate(raw):
+        if not isinstance(entry, dict):
+            raise ConfigError(
+                f"{path}: [[banned]] entry #{i} must be a table, "
+                f"got {type(entry).__name__}"
+            )
+
+        if "name" not in entry:
+            raise ConfigError(
+                f"{path}: [[banned]] entry #{i} is missing required 'name' field"
+            )
+        if not isinstance(entry["name"], str):
+            raise ConfigError(
+                f"{path}: [[banned]] entry #{i} 'name' must be a string, "
+                f"got {type(entry['name']).__name__}"
+            )
+
+        cmdline = entry.get("cmdline_contains")
+        if cmdline is not None and not isinstance(cmdline, str):
+            raise ConfigError(
+                f"{path}: [[banned]] entry #{i} 'cmdline_contains' must be a "
+                f"string, got {type(cmdline).__name__}"
+            )
+
+        rules.append(BannedRule(name=entry["name"], cmdline_contains=cmdline))
+
+    return tuple(rules)
+
+
+def load_config(path: Path | None = None) -> Config:
+    """Load config from *path* (default: *CONFIG_PATH*).
+
+    If the file does not exist a default config is written and then parsed.
+    """
+    if path is None:
+        path = CONFIG_PATH
+
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(_DEFAULT_CONFIG, encoding="utf-8")
+        logger.info("wrote default config to %s", path)
+
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+    except tomllib.TOMLDecodeError as exc:
+        raise ConfigError(f"{path}: invalid TOML — {exc}") from exc
+
+    banned_raw = data.get("banned", [])
+    banned = _parse_banned_rules(banned_raw, path)
+
+    return Config(banned=banned)
