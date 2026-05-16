@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Magnus Spiller
+Comment=Prepare laptop for a gaming session
+Exec=magnus-spiller
+Icon=magnus-spiller
+Terminal=false
+Categories=Utility;Game;
+StartupNotify=false

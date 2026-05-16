@@ -46,3 +46,16 @@ depends = ["python:release-build"]
 description = "Build the project"
 sources = ["magnus_spiller/**/*.py", "ibidem/**/*.py", "src/**/*.py", "uv.lock", "pyproject.toml"]
 outputs = ["dist/magnus_spiller-*.tar.gz", "dist/magnus_spiller-*.whl"]
+
+[tasks.install-desktop]
+description = "Install .desktop file and icon to XDG user locations"
+run = """
+set -euo pipefail
+DESKTOP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+ICON_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps"
+mkdir -p "$DESKTOP_DIR" "$ICON_DIR"
+cp ibidem/magnus_spiller/data/magnus-spiller.desktop "$DESKTOP_DIR/"
+cp ibidem/magnus_spiller/data/magnus-spiller.png "$ICON_DIR/"
+echo "Installed .desktop to $DESKTOP_DIR"
+echo "Installed icon to $ICON_DIR"
+"""
