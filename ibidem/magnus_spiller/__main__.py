@@ -1,12 +1,69 @@
-import logging
+"""Application entry point — orchestrates startup, runs the app, and ensures
+clean shutdown on all exit paths.
+"""
 
+import atexit
+import logging
+import sys
+
+from ibidem.magnus_spiller.app import App
+from ibidem.magnus_spiller.config import ConfigError, load_config
 from ibidem.magnus_spiller.logging_setup import setup_logging
+from ibidem.magnus_spiller.screensaver import (
+    Watcher,
+    XscreensaverMissingError,
+    ensure_xscreensaver_available,
+)
+from ibidem.magnus_spiller.singleinstance import (
+    AlreadyRunningError,
+    acquire,
+    release,
+)
+
+logger = logging.getLogger(__name__)
 
 
 def main():
     setup_logging()
-    logging.getLogger(__name__).info("magnus-spiller starting")
-    print("Hello from magnus-spiller!")
+    logger.info("magnus-spiller starting")
+
+    # Preflight: xscreensaver available.
+    try:
+        ensure_xscreensaver_available()
+    except XscreensaverMissingError:
+        logger.error("xscreensaver-command not found on PATH; aborting")
+        sys.exit(2)
+    logger.info("xscreensaver-command available")
+
+    # Preflight: single-instance lock.
+    try:
+        acquire()
+    except AlreadyRunningError as e:
+        logger.error("another instance is running (pid=%d); aborting", e.pid)
+        sys.exit(3)
+    logger.info("single-instance lock acquired")
+    atexit.register(release)
+
+    # Preflight: config.
+    try:
+        config = load_config()
+    except ConfigError as e:
+        logger.error("failed to load config: %s", e)
+        sys.exit(4)
+    logger.info("config loaded: %d banned rules", len(config.banned))
+
+    # Watcher — no try/except; Popen failures should surface directly.
+    watcher = Watcher()
+    watcher.start()
+
+    # App.
+    app = App(config, watcher)
+
+    # Belt-and-suspenders: app shutdown on atexit (for KeyboardInterrupt etc.).
+    atexit.register(lambda: app.shutdown("atexit"))
+
+    # Blocking — when run() returns the event loop is already exited.
+    app.run()
 
 
 if __name__ == "__main__":
