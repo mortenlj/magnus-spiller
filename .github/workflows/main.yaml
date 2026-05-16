@@ -1,0 +1,19 @@
+name: magnus-spiller
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  setup:
+    uses: mortenlj/mise-lib/.github/workflows/setup.yaml@main
+
+  ci:
+    needs: setup
+    uses: mortenlj/mise-lib/.github/workflows/ci.yaml@main
+    with:
+      ci-tasks: ${{ needs.setup.outputs.ci-tasks }}
