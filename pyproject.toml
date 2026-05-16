@@ -1,0 +1,10 @@
+[project]
+name = "magnus-spiller"
+version = "0.1.0"
+description = "Mini application to help with gaming"
+readme = "README.md"
+authors = [
+    { name = "Morten Lied Johansen", email = "mortenjo@ifi.uio.no" }
+]
+requires-python = ">=3.14.0"
+dependencies = []
