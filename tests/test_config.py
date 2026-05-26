@@ -1,12 +1,10 @@
 """Tests for the config module."""
 
 import tomllib
-from pathlib import Path
 
 import pytest
 
 from ibidem.magnus_spiller.config import (
-    CONFIG_PATH,
     BannedRule,
     Config,
     ConfigError,
@@ -103,9 +101,3 @@ future_key = "should be ignored"
         result = load_config(config_path)
 
         assert result == Config(banned=(BannedRule(name="slack"),))
-
-    def test_default_path_is_expected(self):
-        """CONFIG_PATH points to the expected location."""
-        assert CONFIG_PATH == (
-            Path.home() / ".config" / "magnus-spiller" / "config.toml"
-        )

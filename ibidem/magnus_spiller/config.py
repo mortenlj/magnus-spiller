@@ -5,6 +5,8 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+from platformdirs import user_config_dir
+
 logger = logging.getLogger(__name__)
 
 
@@ -27,7 +29,9 @@ class Config:
     banned: tuple[BannedRule, ...]
 
 
-CONFIG_PATH: Path = Path.home() / ".config" / "magnus-spiller" / "config.toml"
+CONFIG_PATH: Path = (
+    Path(user_config_dir("magnus-spiller", appauthor=False)) / "config.toml"
+)
 
 _DEFAULT_CONFIG = """\
 # Magnus Spiller configuration

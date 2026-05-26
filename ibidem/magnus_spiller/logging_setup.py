@@ -6,6 +6,8 @@ import sys
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
+from platformdirs import user_log_dir
+
 _initialized = False
 
 
@@ -42,7 +44,7 @@ def setup_logging() -> None:
     root.addHandler(stderr_handler)
 
     # 2. Rotating file handler (best-effort).
-    log_dir = Path.home() / ".cache" / "magnus-spiller"
+    log_dir = Path(user_log_dir("magnus-spiller", appauthor=False))
     log_path = log_dir / "magnus-spiller.log"
     try:
         log_dir.mkdir(parents=True, exist_ok=True)

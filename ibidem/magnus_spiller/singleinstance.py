@@ -8,9 +8,13 @@ import logging
 import os
 from pathlib import Path
 
+from platformdirs import user_runtime_dir
+
 logger = logging.getLogger(__name__)
 
-PID_PATH: Path = Path.home() / ".cache" / "magnus-spiller" / "magnus-spiller.pid"
+PID_PATH: Path = (
+    Path(user_runtime_dir("magnus-spiller", appauthor=False)) / "magnus-spiller.pid"
+)
 
 
 class AlreadyRunningError(Exception):

@@ -33,7 +33,13 @@ After that `magnus-spiller` is on PATH.
 
 ## Configure banned processes
 
-On first run the app creates `~/.config/magnus-spiller/config.toml` with `banned = []` and commented examples. Edit it to add entries:
+On first run the app creates a default `config.toml` with `banned = []` and commented examples. Edit it to add entries.
+
+Paths follow platform conventions (XDG on Linux). The default locations are:
+
+- Config: `~/.config/magnus-spiller/config.toml`
+- Log: `~/.local/state/magnus-spiller/log/magnus-spiller.log`
+- PID: `$XDG_RUNTIME_DIR/magnus-spiller/magnus-spiller.pid` (typically `/run/user/<uid>/...`)
 
 ```toml
 [[banned]]
@@ -67,7 +73,7 @@ If the entry doesn't appear, check that `~/.local/bin/` is on your login PATH an
 
 ## Logs
 
-Rotating log file: `~/.cache/magnus-spiller/magnus-spiller.log`. Set `MAGNUS_SPILLER_LOG=debug` for verbose output.
+Rotating log file at the platform log directory (Linux: `~/.local/state/magnus-spiller/log/magnus-spiller.log`). Set `MAGNUS_SPILLER_LOG=debug` for verbose output.
 
 ## Quit / End session
 
