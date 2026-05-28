@@ -55,6 +55,19 @@ cmdline_contains = "teams-for-linux"
 
 `name` is a case-sensitive exact match on process name. `cmdline_contains` is an optional substring match on the full command line. When both are set, both must match.
 
+## Configure audio output
+
+Optionally set the audio output sink at startup:
+
+```toml
+audio_output = "HDMI"
+```
+
+The value is a case-insensitive substring match against the sink description (e.g. ``"HDMI"`` matches ``"HDA Intel PCH HDMI Stereo"``). 
+Requires ``pactl`` (PipeWire or PulseAudio) on PATH. 
+The sink is set as default and unmuted. 
+Failures are logged as warnings — the app always continues.
+
 ## Desktop integration
 
 To get a launcher entry in your application menu:

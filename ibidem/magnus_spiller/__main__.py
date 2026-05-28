@@ -7,6 +7,7 @@ import logging
 import sys
 
 from ibidem.magnus_spiller.app import App
+from ibidem.magnus_spiller.audio import apply_audio_output
 from ibidem.magnus_spiller.config import ConfigError, load_config
 from ibidem.magnus_spiller.logging_setup import setup_logging
 from ibidem.magnus_spiller.screensaver import (
@@ -51,6 +52,9 @@ def main():
         logger.error("failed to load config: %s", e)
         sys.exit(4)
     logger.info("config loaded: %d banned rules", len(config.banned))
+
+    if config.audio_output:
+        apply_audio_output(config.audio_output)
 
     # Watcher — no try/except; Popen failures should surface directly.
     watcher = Watcher()

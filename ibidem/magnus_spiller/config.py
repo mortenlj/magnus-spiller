@@ -27,6 +27,7 @@ class Config:
     """In-memory representation of the user's magnus-spiller configuration."""
 
     banned: tuple[BannedRule, ...]
+    audio_output: str | None = None
 
 
 CONFIG_PATH: Path = (
@@ -51,6 +52,11 @@ _DEFAULT_CONFIG = """\
 # cmdline_contains = "teams-for-linux"
 
 banned = []
+
+# Optional: set the audio output sink on startup. The value is matched
+# case-insensitively as a substring against the sink description.
+# Requires `pactl` (PipeWire or PulseAudio).
+# audio_output = "HDMI"
 """
 
 
@@ -115,4 +121,18 @@ def load_config(path: Path | None = None) -> Config:
     banned_raw = data.get("banned", [])
     banned = _parse_banned_rules(banned_raw, path)
 
-    return Config(banned=banned)
+    audio_output_raw = data.get("audio_output")
+    audio_output: str | None
+    if audio_output_raw is None:
+        audio_output = None
+    elif not isinstance(audio_output_raw, str):
+        raise ConfigError(
+            f"{path}: 'audio_output' must be a string, "
+            f"got {type(audio_output_raw).__name__}"
+        )
+    elif audio_output_raw == "":
+        audio_output = None
+    else:
+        audio_output = audio_output_raw
+
+    return Config(banned=banned, audio_output=audio_output)
