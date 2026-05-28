@@ -214,7 +214,7 @@ class App:
         """
         killed = procs.kill_banned(self.config.banned)
         if killed:
-            names = ", ".join(k.name for k in killed)
+            names = ", ".join(set(k.name for k in killed))
             new_text = f"Lukker: {names}"
             if len(new_text) > _MAX_STATUS_NAMES:
                 new_text = new_text[: _MAX_STATUS_NAMES - 1] + "…"
