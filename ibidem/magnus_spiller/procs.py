@@ -12,6 +12,7 @@ from dataclasses import dataclass
 import psutil
 
 from ibidem.magnus_spiller.config import BannedRule
+from ibidem.magnus_spiller.dryrun import is_dry_run
 
 logger = logging.getLogger(__name__)
 
@@ -67,39 +68,45 @@ def kill_banned(rules: Iterable[BannedRule]) -> list[Killed]:
     rules_list = list(rules)
 
     for proc in psutil.process_iter(["pid", "name", "cmdline"]):
-        try:
-            pid = proc.info["pid"]
-            if pid in own_pids:
+        pid = proc.info["pid"]
+        if pid in own_pids:
+            continue
+
+        name = proc.info["name"] or ""
+        raw_cmdline = proc.info["cmdline"]
+        cmdline = " ".join(raw_cmdline) if raw_cmdline else ""
+
+        for rule in rules_list:
+            if not matches(rule, name, cmdline):
                 continue
 
-            name = proc.info["name"] or ""
-            raw_cmdline = proc.info["cmdline"]
-            cmdline = " ".join(raw_cmdline) if raw_cmdline else ""
-
-            for rule in rules_list:
-                if not matches(rule, name, cmdline):
-                    continue
-
-                try:
-                    proc.terminate()
-                except psutil.NoSuchProcess:
-                    logger.debug(
-                        "process %s (pid=%d) vanished before terminate", name, pid
-                    )
-                    break
-                except psutil.AccessDenied:
-                    logger.warning(
-                        "can't kill %s (pid=%d): permission denied", name, pid
-                    )
-                    break
-
+            if is_dry_run():
                 truncated = _truncate(cmdline)
-                logger.info("terminated %s pid=%d cmdline=%s", name, pid, truncated)
+                logger.info(
+                    "[dry-run] would terminate %s pid=%d cmdline=%s",
+                    name,
+                    pid,
+                    truncated,
+                )
                 killed.append(Killed(pid=pid, name=name, cmdline=truncated))
-                break  # first-match-wins, move to next process
+                break
 
-        except psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess:
-            logger.debug("process vanished or inaccessible during iteration")
-            continue
+            try:
+                proc.terminate()
+            except psutil.NoSuchProcess:
+                logger.debug(
+                    "process %s (pid=%d) vanished before terminate", name, pid
+                )
+                break
+            except psutil.AccessDenied:
+                logger.warning(
+                    "can't kill %s (pid=%d): permission denied", name, pid
+                )
+                break
+
+            truncated = _truncate(cmdline)
+            logger.info("terminated %s pid=%d cmdline=%s", name, pid, truncated)
+            killed.append(Killed(pid=pid, name=name, cmdline=truncated))
+            break  # first-match-wins, move to next process
 
     return killed

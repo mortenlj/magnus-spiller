@@ -8,6 +8,7 @@ import sys
 
 from ibidem.magnus_spiller.app import App
 from ibidem.magnus_spiller.audio import apply_audio_output
+from ibidem.magnus_spiller.dryrun import is_dry_run
 from ibidem.magnus_spiller.config import ConfigError, load_config
 from ibidem.magnus_spiller.logging_setup import setup_logging
 from ibidem.magnus_spiller.screensaver import (
@@ -27,6 +28,12 @@ logger = logging.getLogger(__name__)
 def main():
     setup_logging()
     logger.info("magnus-spiller starting")
+
+    if is_dry_run():
+        logger.info(
+            "DRY RUN MODE ACTIVE — no processes will be killed, "
+            "no audio changes, no screensaver pings"
+        )
 
     # Preflight: xscreensaver available.
     try:

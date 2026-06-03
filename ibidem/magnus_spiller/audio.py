@@ -8,6 +8,8 @@ import logging
 import subprocess
 from dataclasses import dataclass
 
+from ibidem.magnus_spiller.dryrun import is_dry_run
+
 logger = logging.getLogger(__name__)
 
 
@@ -132,6 +134,14 @@ def apply_audio_output(query: str) -> None:
     except AudioError as exc:
         logger.warning(
             "audio sink selection failed: %s — skipping audio output setup", exc
+        )
+        return
+
+    if is_dry_run():
+        logger.info(
+            "[dry-run] would set default sink to %s (description: %s)",
+            sink.name,
+            sink.description,
         )
         return
 

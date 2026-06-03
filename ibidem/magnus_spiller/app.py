@@ -7,6 +7,7 @@ import time
 import pyglet
 
 from ibidem.magnus_spiller.config import Config
+from ibidem.magnus_spiller.dryrun import is_dry_run
 from ibidem.magnus_spiller import procs
 from ibidem.magnus_spiller import screensaver
 
@@ -53,8 +54,9 @@ class App:
         self.button_hover = False
         self.button_pressed = False
 
+        caption = "Magnus Spiller [DRY RUN]" if is_dry_run() else "Magnus Spiller"
         self.window = pyglet.window.Window(
-            width=_W, height=_H, caption="Magnus Spiller", resizable=False
+            width=_W, height=_H, caption=caption, resizable=False
         )
         self.window.set_location(0, 0)
         pyglet.gl.glClearColor(*_BG_F)

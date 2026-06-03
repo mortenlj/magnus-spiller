@@ -14,6 +14,8 @@ import subprocess
 import threading
 from enum import Enum
 
+from ibidem.magnus_spiller.dryrun import is_dry_run
+
 logger = logging.getLogger(__name__)
 
 
@@ -40,6 +42,10 @@ def deactivate() -> None:
     Log errors at WARNING, do not raise.  Intended to be called periodically
     (every ~30 s) so one failure is not fatal.
     """
+    if is_dry_run():
+        logger.debug("[dry-run] skipping xscreensaver-command -deactivate")
+        return
+
     try:
         result = subprocess.run(
             ["xscreensaver-command", "-deactivate"],

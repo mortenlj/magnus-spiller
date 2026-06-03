@@ -47,6 +47,10 @@ description = "Build the project"
 sources = ["magnus_spiller/**/*.py", "ibidem/**/*.py", "src/**/*.py", "uv.lock", "pyproject.toml"]
 outputs = ["dist/magnus_spiller-*.tar.gz", "dist/magnus_spiller-*.whl"]
 
+[tasks.local]
+env = { "MAGNUS_SPILLER_DRY_RUN" = "true" }
+run = "uv run python -m ibidem.magnus_spiller"
+
 [tasks.install-desktop]
 description = "Install .desktop file and icon to XDG user locations"
 run = """

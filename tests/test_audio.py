@@ -13,6 +13,7 @@ from ibidem.magnus_spiller.audio import (
     parse_sinks,
     select_sink,
 )
+from ibidem.magnus_spiller.dryrun import is_dry_run
 
 _PACTL_LIST_SINKS_MULTI = """\
 Sink #0
@@ -346,3 +347,54 @@ class TestApplyAudioOutput:
         assert any(
             "pactl set-sink-mute failed" in rec.message for rec in caplog.records
         )
+
+
+class TestApplyAudioOutputDryRun:
+    """Tests for ``apply_audio_output`` when dry-run mode is active."""
+
+    def test_skips_write_calls(self, monkeypatch):
+        """With dry-run on, list sinks is called but set-default-sink and
+        set-sink-mute are not."""
+        monkeypatch.setenv("MAGNUS_SPILLER_DRY_RUN", "1")
+        is_dry_run.cache_clear()
+
+        pactl_output = _PACTL_LIST_SINKS_MULTI
+        calls: list[list[str]] = []
+
+        def fake_run(args, **kwargs):  # noqa: ANN202
+            calls.append(args)
+            if args == ["pactl", "list", "sinks"]:
+                return subprocess.CompletedProcess(
+                    args, returncode=0, stdout=pactl_output, stderr=""
+                )
+            msg = f"unexpected call: {args}"
+            raise RuntimeError(msg)
+
+        with patch("ibidem.magnus_spiller.audio.subprocess.run", side_effect=fake_run):
+            apply_audio_output("HDMI")
+
+        assert calls == [["pactl", "list", "sinks"]]
+
+    def test_logs_dry_run_message(self, monkeypatch, caplog):
+        """With dry-run on, an INFO log with [dry-run] is emitted."""
+        monkeypatch.setenv("MAGNUS_SPILLER_DRY_RUN", "1")
+        is_dry_run.cache_clear()
+
+        pactl_output = _PACTL_LIST_SINKS_MULTI
+
+        def fake_run(args, **kwargs):  # noqa: ANN202
+            if args == ["pactl", "list", "sinks"]:
+                return subprocess.CompletedProcess(
+                    args, returncode=0, stdout=pactl_output, stderr=""
+                )
+            msg = f"unexpected call: {args}"
+            raise RuntimeError(msg)
+
+        with caplog.at_level(logging.INFO):
+            with patch(
+                "ibidem.magnus_spiller.audio.subprocess.run", side_effect=fake_run
+            ):
+                apply_audio_output("HDMI")
+
+        assert any("[dry-run]" in rec.message for rec in caplog.records)
+        assert any("would set default sink to" in rec.message for rec in caplog.records)

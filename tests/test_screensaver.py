@@ -4,14 +4,17 @@ Covers ``classify_line`` and ``ensure_xscreensaver_available``.
 Does **not** test ``Watcher`` or ``deactivate`` (those spawn subprocesses).
 """
 
+import logging
 from unittest.mock import patch
 
 import pytest
 
+from ibidem.magnus_spiller.dryrun import is_dry_run
 from ibidem.magnus_spiller.screensaver import (
     Event,
     XscreensaverMissingError,
     classify_line,
+    deactivate,
     ensure_xscreensaver_available,
 )
 
@@ -72,3 +75,29 @@ class TestEnsureXscreensaverAvailable:
             return_value="/usr/bin/xscreensaver-command",
         ):
             ensure_xscreensaver_available()  # should not raise
+
+
+class TestDeactivateDryRun:
+    """Tests for ``deactivate`` when dry-run mode is active."""
+
+    def test_skips_subprocess_call(self, monkeypatch):
+        """With dry-run on, ``deactivate()`` does not invoke subprocess."""
+        monkeypatch.setenv("MAGNUS_SPILLER_DRY_RUN", "1")
+        is_dry_run.cache_clear()
+
+        with patch("ibidem.magnus_spiller.screensaver.subprocess.run") as mock_run:
+            deactivate()
+
+        mock_run.assert_not_called()
+
+    def test_logs_debug_message(self, monkeypatch, caplog):
+        """With dry-run on, a DEBUG log with [dry-run] is emitted."""
+        monkeypatch.setenv("MAGNUS_SPILLER_DRY_RUN", "1")
+        is_dry_run.cache_clear()
+
+        with patch("ibidem.magnus_spiller.screensaver.subprocess.run"):
+            with caplog.at_level(logging.DEBUG):
+                deactivate()
+
+        assert any("[dry-run]" in rec.message for rec in caplog.records)
+        assert any("skipping xscreensaver" in rec.message for rec in caplog.records)
