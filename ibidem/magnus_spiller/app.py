@@ -56,6 +56,7 @@ class App:
         self.window = pyglet.window.Window(
             width=_W, height=_H, caption="Magnus Spiller", resizable=False
         )
+        self.window.set_location(0, 0)
         pyglet.gl.glClearColor(*_BG_F)
 
         self.title_label = pyglet.text.Label(
