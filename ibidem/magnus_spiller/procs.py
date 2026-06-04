@@ -94,14 +94,10 @@ def kill_banned(rules: Iterable[BannedRule]) -> list[Killed]:
             try:
                 proc.terminate()
             except psutil.NoSuchProcess:
-                logger.debug(
-                    "process %s (pid=%d) vanished before terminate", name, pid
-                )
+                logger.debug("process %s (pid=%d) vanished before terminate", name, pid)
                 break
             except psutil.AccessDenied:
-                logger.warning(
-                    "can't kill %s (pid=%d): permission denied", name, pid
-                )
+                logger.warning("can't kill %s (pid=%d): permission denied", name, pid)
                 break
 
             truncated = _truncate(cmdline)
